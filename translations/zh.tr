@@ -1258,16 +1258,16 @@ home_content_cai
 精选的优秀 V 框架、库和软件列表
 -----
 home_content_caj
-V 张量库
+VTL
 -----
 home_content_cba
-提供 n 维张量数据结构、完善的归约运算、逐元素运算和累积运算、可轻松传递给 C 库的数据结构，以及由 VSL 支持的强大线性代数运算。
+V 张量库：N 维张量、反向模式自动微分、神经网络、Safetensors 以及大模型原语。
 -----
 home_content_cbb
-V 科学计算库
+VSL
 -----
 home_content_cbc
-包含多种不同模块的科学计算库。
+V 科学计算库：高性能线性代数、AVX2+FMA BLAS/LAPACK、数值方法、经典机器学习与 GPU 计算。
 -----
 home_content_cbd
 Lilly
@@ -1718,3 +1718,66 @@ home_index_ahb
 -----
 home_index_ahc
 V UI 可视化编辑器
+-----
+home_shared_agc
+Vlang Science ↗
+-----
+home_content_deg
+Vlang Science
+-----
+home_content_deh
+面向科学计算、机器学习与 AI、量子计算、后量子密码、数据科学及仿真的统一纯 V 生态。
+-----
+home_content_dei
+VQL
+-----
+home_content_dej
+V 量子计算库：纯 V 量子电路、防 OOM 的态矢/Clifford/MPS/Lindblad 模拟器、量子信息科学与量子纠错。
+-----
+home_content_dfa
+VPQC
+-----
+home_content_dfb
+V 后量子密码库：隔离的纯 V FIPS 203 ML-KEM、FIPS 204 ML-DSA、FIPS 205 SLH-DSA 实现与 NIST IR 8547 迁移工具。
+-----
+home_content_dfc
+LangChainV
+-----
+home_content_dfd
+面向 V 的可组合 AI 工程与智能体框架，支持模型提供商、结构化输出、RAG、MCP 与持久化工作流。
+-----
+home_content_dfe
+VDL
+-----
+home_content_dff
+V 数据处理库：列式 Series 与 DataFrame、Arrow IPC、Parquet、惰性查询执行及向量检索。
+-----
+home_content_dfg
+VSciML
+-----
+home_content_dfh
+纯 V 科学机器学习：物理信息神经网络（PINNs）、神经常微分方程、傅里叶神经算子、DeepONet 与不确定性量化。
+-----
+home_content_dfi
+Vlang Science Studio
+-----
+home_content_dfj
+面向 V 的沙盒化交互式笔记本、可视化与科学计算工作台。
+-----
+home_content_dga
+Science MCP
+-----
+home_content_dgb
+面向 V 科学计算的有界强类型 Model Context Protocol (MCP) 服务器与官方智能体技能。
+-----
+home_content_dgc
+VSim
+-----
+home_content_dgd
+基于纯 V 的物理、机器人学、最优控制与强化学习仿真。
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+基于 V 的原生 LLM 与多模态 GGUF 推理引擎（由 @james-yusuke 创建并维护），支持 CPU、Vulkan、CUDA、Metal 与 OpenCL。

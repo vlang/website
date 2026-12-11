@@ -1257,16 +1257,16 @@ home_content_cai
 Özenle seçilmiş V framework’leri, kütüphaneleri ve yazılımlarından oluşan bir liste
 -----
 home_content_caj
-V Tensor Library
+VTL
 -----
 home_content_cba
-N boyutlu Tensor veri yapısı; gelişmiş reduction, elementwise ve accumulation işlemleri; C kütüphanelerine kolayca aktarılabilen veri yapıları ve VSL tabanlı güçlü lineer cebir rutinleri.
+V Tensor Kütüphanesi: N boyutlu tensörler, ters modlu otomatik türev, sinir ağları, Safetensors ve LLM ilkelleri.
 -----
 home_content_cbb
-V Scientific Library
+VSL
 -----
 home_content_cbc
-Çok çeşitli modüller sunan bilimsel bir kütüphane.
+V Bilimsel Kütüphanesi: yüksek performanslı lineer cebir, AVX2+FMA BLAS/LAPACK, sayısal yöntemler, klasik ML ve GPU hesaplama.
 -----
 home_content_cbd
 Lilly
@@ -1717,4 +1717,67 @@ V UI'ı keşfedin ↗
 -----
 home_index_ahc
 V UI görsel editörü
+-----
+home_shared_agc
+Vlang Science ↗
+-----
+home_content_deg
+Vlang Science
+-----
+home_content_deh
+Bilimsel hesaplama, ML/yapay zekâ, kuantum hesaplama, kuantum sonrası kriptografi, veri bilimi ve simülasyon için birleşik saf V ekosistemi.
+-----
+home_content_dei
+VQL
+-----
+home_content_dej
+V Kuantum Kütüphanesi: saf V kuantum devreleri, OOM korumalı durum vektörü, Clifford, MPS ve Lindblad simülatörleri, QIS ve QEC.
+-----
+home_content_dfa
+VPQC
+-----
+home_content_dfb
+V Kuantum Sonrası Kriptografi: yalıtılmış saf V FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA ve NIST IR 8547 geçiş araçları.
+-----
+home_content_dfc
+LangChainV
+-----
+home_content_dfd
+Sağlayıcılar, yapılandırılmış çıktılar, RAG, MCP ve dayanıklı iş akışlarıyla V için birleştirilebilir yapay zekâ mühendisliği ve ajan çatısı.
+-----
+home_content_dfe
+VDL
+-----
+home_content_dff
+V Veri Kütüphanesi: sütunlu Series ve DataFrame yapıları, Arrow IPC, Parquet, tembel sorgu yürütme ve vektör araması.
+-----
+home_content_dfg
+VSciML
+-----
+home_content_dfh
+Saf V ile Bilimsel Makine Öğrenmesi: PINN'ler, Neural ODE'ler, Fourier Neural Operator'lar, DeepONet ve belirsizlik ölçümü.
+-----
+home_content_dfi
+Vlang Science Studio
+-----
+home_content_dfj
+V için etkileşimli korumalı not defterleri, görselleştirmeler ve bilimsel çalışma tezgâhı.
+-----
+home_content_dga
+Science MCP
+-----
+home_content_dgb
+V ile bilimsel hesaplama için sınırlı, tipli Model Context Protocol (MCP) sunucusu ve resmî ajan yetenekleri.
+-----
+home_content_dgc
+VSim
+-----
+home_content_dgd
+Saf V ile fizik, robotik, optimal kontrol ve pekiştirmeli öğrenme simülasyonu.
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+CPU, Vulkan, CUDA, Metal ve OpenCL üzerinde çalışan V tabanlı yerel LLM ve çok kipli GGUF çıkarım motoru (@james-yusuke tarafından geliştirilip sürdürülmektedir).
 -----

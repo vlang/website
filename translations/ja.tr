@@ -1258,16 +1258,16 @@ home_content_cai
 優れた V のフレームワーク、ライブラリ、ソフトウェアを厳選したリスト
 -----
 home_content_caj
-V テンソルライブラリ
+VTL
 -----
 home_content_cba
-n 次元のテンソルデータ構造、高度なリダクション・要素ごと・累積の各演算、C ライブラリに簡単に渡せるデータ構造、VSL を基盤とする強力な線形代数ルーチンを提供します。
+V テンソルライブラリ：N 次元テンソル、リバースモード自動微分、ニューラルネットワーク、Safetensors、LLM プリミティブ。
 -----
 home_content_cbb
-V 科学技術計算ライブラリ
+VSL
 -----
 home_content_cbc
-多種多様なモジュールを備えた科学技術計算ライブラリ。
+V 科学技術計算ライブラリ：高性能線形代数、AVX2+FMA 対応 BLAS/LAPACK、数値計算法、古典的 ML、GPU 計算。
 -----
 home_content_cbd
 Lilly
@@ -1718,3 +1718,66 @@ V UI を詳しく見る ↗
 -----
 home_index_ahc
 V UI のビジュアルエディタ
+-----
+home_shared_agc
+Vlang Science ↗
+-----
+home_content_deg
+Vlang Science
+-----
+home_content_deh
+科学技術計算、ML/AI、量子計算、耐量子暗号、データサイエンス、シミュレーションのための統合ピュア V エコシステム。
+-----
+home_content_dei
+VQL
+-----
+home_content_dej
+V 量子ライブラリ：ピュア V 量子回路、OOM 安全な状態ベクトル・Clifford・MPS・Lindblad シミュレータ、QIS、QEC。
+-----
+home_content_dfa
+VPQC
+-----
+home_content_dfb
+V 耐量子暗号：分離されたピュア V 実装の FIPS 203 ML-KEM、FIPS 204 ML-DSA、FIPS 205 SLH-DSA および NIST IR 8547 移行ツール。
+-----
+home_content_dfc
+LangChainV
+-----
+home_content_dfd
+プロバイダ、構造化出力、RAG、MCP、永続ワークフローを備えた V 向けのコンポーザブルな AI エンジニアリング＆エージェントフレームワーク。
+-----
+home_content_dfe
+VDL
+-----
+home_content_dff
+V データライブラリ：列指向 Series / DataFrame、Arrow IPC、Parquet、遅延クエリ実行、ベクトル検索。
+-----
+home_content_dfg
+VSciML
+-----
+home_content_dfh
+ピュア V による科学機械学習：PINNs、Neural ODEs、フーリエ神経作用素、DeepONet、不確実性定量化。
+-----
+home_content_dfi
+Vlang Science Studio
+-----
+home_content_dfj
+V 向けのサンドボックス化された対話型ノートブック、可視化、科学技術ワークベンチ。
+-----
+home_content_dga
+Science MCP
+-----
+home_content_dgb
+V での科学技術計算向け有界・型付き Model Context Protocol (MCP) サーバおよび公式エージェントスキル。
+-----
+home_content_dgc
+VSim
+-----
+home_content_dgd
+ピュア V による物理、ロボティクス、最適制御、強化学習シミュレーション。
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+CPU、Vulkan、CUDA、Metal、OpenCL に対応した V 製のネイティブ LLM・マルチモーダル GGUF 推論エンジン（@james-yusuke 作成・保守）。
