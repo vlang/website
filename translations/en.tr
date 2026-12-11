@@ -1775,3 +1775,9 @@ VSim
 -----
 home_content_dgd
 Physics, robotics, optimal control, and reinforcement learning simulation in pure V.
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+Native LLM and multimodal GGUF inference engine in V (created and maintained by @james-yusuke) across CPU, Vulkan, CUDA, Metal, and OpenCL.

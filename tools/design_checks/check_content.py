@@ -69,7 +69,7 @@ def main():
     current = Inventory(homepage)
     missing = legacy.links - current.links
     assert not missing, f'Legacy links are missing: {sorted(missing)}'
-    expected = {'news-card': 27, 'review-card': 25, 'project-card': 27,
+    expected = {'news-card': 27, 'review-card': 25, 'project-card': 28,
                 'feature-detail': 15, 'example-code': 5}
     for name, count in expected.items():
         assert current.classes[name] == count, (name, current.classes[name], count)
@@ -85,7 +85,7 @@ def main():
     assert 'simple_language_for_maintainable_programs' not in homepage, 'Translations did not load; run from the repository root'
     assert '<html lang="en"' in homepage
     print('Content parity passed: all legacy links, 27 news entries, 25 reviews, '
-          '27 projects, 15 feature groups, five examples, comparison page, and local assets.')
+          '28 projects, 15 feature groups, five examples, comparison page, and local assets.')
 
 
 if __name__ == '__main__':

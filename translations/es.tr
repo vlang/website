@@ -1775,3 +1775,9 @@ VSim
 -----
 home_content_dgd
 Simulación física, robótica, control óptimo y aprendizaje por refuerzo en V puro.
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+Motor nativo de inferencia LLM y multimodal GGUF en V (creado y mantenido por @james-yusuke) para CPU, Vulkan, CUDA, Metal y OpenCL.

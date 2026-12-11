@@ -1775,3 +1775,9 @@ VSim
 -----
 home_content_dgd
 基于纯 V 的物理、机器人学、最优控制与强化学习仿真。
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+基于 V 的原生 LLM 与多模态 GGUF 推理引擎（由 @james-yusuke 创建并维护），支持 CPU、Vulkan、CUDA、Metal 与 OpenCL。

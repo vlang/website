@@ -1774,3 +1774,9 @@ VSim
 -----
 home_content_dgd
 Физическое моделирование, робототехника, оптимальное управление и обучение с подкреплением на чистом V.
+-----
+home_content_dge
+llama.v
+-----
+home_content_dgf
+Нативный движок LLM и мультимодального инференса GGUF на V (создан и поддерживается @james-yusuke) для CPU, Vulkan, CUDA, Metal и OpenCL.
