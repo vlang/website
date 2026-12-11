@@ -1258,16 +1258,16 @@ home_content_cai
 Una selección de excelentes frameworks, bibliotecas y programas para V
 -----
 home_content_caj
-V Tensor Library
+VTL
 -----
 home_content_cba
-Una estructura de tensores de n dimensiones con sofisticadas operaciones de reducción, elemento a elemento y acumulación; estructuras de datos fáciles de pasar a bibliotecas C y potentes rutinas de álgebra lineal respaldadas por VSL.
+Biblioteca de tensores en V: tensores N-dimensionales, autograd inverso, redes neuronales, Safetensors y primitivas para LLM.
 -----
 home_content_cbb
-V Scientific Library
+VSL
 -----
 home_content_cbc
-Una biblioteca científica con una gran variedad de módulos.
+Biblioteca científica en V: álgebra lineal de alto rendimiento, BLAS/LAPACK con AVX2+FMA, métodos numéricos, ML clásico y cómputo en GPU.
 -----
 home_content_cbd
 Lilly
@@ -1718,3 +1718,60 @@ Descubre V UI ↗
 -----
 home_index_ahc
 Editor visual de V UI
+-----
+home_shared_agc
+Vlang Science ↗
+-----
+home_content_deg
+Vlang Science
+-----
+home_content_deh
+Ecosistema unificado en V puro para computación científica, ML/IA, computación cuántica, criptografía poscuántica, ciencia de datos y simulación.
+-----
+home_content_dei
+VQL
+-----
+home_content_dej
+Biblioteca cuántica en V: circuitos cuánticos en V puro, simuladores de vector de estado, Clifford, MPS y Lindblad seguros frente a OOM, QIS y QEC.
+-----
+home_content_dfa
+VPQC
+-----
+home_content_dfb
+Criptografía poscuántica en V: implementaciones aisladas en V puro de FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA y herramientas de migración NIST IR 8547.
+-----
+home_content_dfc
+LangChainV
+-----
+home_content_dfd
+Framework composable de ingeniería de IA y agentes para V con proveedores, salidas estructuradas, RAG, MCP y flujos duraderos.
+-----
+home_content_dfe
+VDL
+-----
+home_content_dff
+Biblioteca de datos en V: Series y DataFrames columnares, Arrow IPC, Parquet, ejecución perezosa de consultas y búsqueda vectorial.
+-----
+home_content_dfg
+VSciML
+-----
+home_content_dfh
+Aprendizaje automático científico en V puro: PINNs, Neural ODEs, Fourier Neural Operators, DeepONet y cuantificación de incertidumbre.
+-----
+home_content_dfi
+Vlang Science Studio
+-----
+home_content_dfj
+Cuadernos interactivos en sandbox, visualizaciones y banco de trabajo científico para V.
+-----
+home_content_dga
+Science MCP
+-----
+home_content_dgb
+Servidor tipado y acotado de Model Context Protocol (MCP) y habilidades oficiales para agentes en computación científica con V.
+-----
+home_content_dgc
+VSim
+-----
+home_content_dgd
+Simulación física, robótica, control óptimo y aprendizaje por refuerzo en V puro.

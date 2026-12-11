@@ -1258,16 +1258,16 @@ home_content_cai
 Une sélection de remarquables frameworks, bibliothèques et logiciels pour V
 -----
 home_content_caj
-V Tensor Library
+VTL
 -----
 home_content_cba
-Une structure de tenseur à n dimensions, des opérations avancées de réduction, élément par élément et d’accumulation, des structures de données faciles à transmettre aux bibliothèques C et de puissantes routines d’algèbre linéaire fondées sur VSL.
+Bibliothèque de tenseurs V : tenseurs N-dimensionnels, différentiation automatique inverse, réseaux de neurones, Safetensors et primitives LLM.
 -----
 home_content_cbb
-V Scientific Library
+VSL
 -----
 home_content_cbc
-Une bibliothèque scientifique offrant une grande variété de modules.
+Bibliothèque scientifique V : algèbre linéaire haute performance, BLAS/LAPACK AVX2+FMA, méthodes numériques, ML classique et calcul GPU.
 -----
 home_content_cbd
 Lilly
@@ -1718,3 +1718,60 @@ Découvrir V UI ↗
 -----
 home_index_ahc
 Éditeur visuel V UI
+-----
+home_shared_agc
+Vlang Science ↗
+-----
+home_content_deg
+Vlang Science
+-----
+home_content_deh
+Écosystème unifié en V pur pour le calcul scientifique, ML/IA, informatique quantique, cryptographie post-quantique, science des données et simulation.
+-----
+home_content_dei
+VQL
+-----
+home_content_dej
+Bibliothèque quantique V : circuits quantiques en V pur, simulateurs vecteur d’état, Clifford, MPS et Lindblad protégés contre l’OOM, QIS et QEC.
+-----
+home_content_dfa
+VPQC
+-----
+home_content_dfb
+Cryptographie post-quantique V : FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA isolés en V pur et outils de migration NIST IR 8547.
+-----
+home_content_dfc
+LangChainV
+-----
+home_content_dfd
+Framework composable d’ingénierie IA et d’agents pour V avec fournisseurs, sorties structurées, RAG, MCP et workflows durables.
+-----
+home_content_dfe
+VDL
+-----
+home_content_dff
+Bibliothèque de données V : Series et DataFrames en colonnes, Arrow IPC, Parquet, exécution paresseuse de requêtes et recherche vectorielle.
+-----
+home_content_dfg
+VSciML
+-----
+home_content_dfh
+Apprentissage automatique scientifique en V pur : PINNs, Neural ODEs, Fourier Neural Operators, DeepONet et quantification d’incertitude.
+-----
+home_content_dfi
+Vlang Science Studio
+-----
+home_content_dfj
+Carnets interactifs en bac à sable, visualisations et environnement scientifique pour V.
+-----
+home_content_dga
+Science MCP
+-----
+home_content_dgb
+Serveur Model Context Protocol (MCP) typé et borné et compétences d’agent officielles pour le calcul scientifique en V.
+-----
+home_content_dgc
+VSim
+-----
+home_content_dgd
+Simulation physique, robotique, contrôle optimal et apprentissage par renforcement en V pur.

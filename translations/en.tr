@@ -1258,16 +1258,16 @@ home_content_cai
 A curated list of awesome V frameworks, libraries and software
 -----
 home_content_caj
-The V Tensor Library
+VTL
 -----
 home_content_cba
-An n-dimensional Tensor data structure, sophisticated reduction, elementwise, and accumulation operations, data Structures that can easily be passed to C libraries, powerful linear algebra routines backed by VSL.
+V Tensor Library: N-dimensional tensors, reverse-mode autograd, neural networks, Safetensors, and LLM primitives.
 -----
 home_content_cbb
-The V Scientific Library
+VSL
 -----
 home_content_cbc
-A Scientific Library with a great variety of different modules.
+V Scientific Library: high-performance linear algebra, AVX2+FMA BLAS/LAPACK, numerical methods, classical ML, and GPU compute.
 -----
 home_content_cbd
 Lilly
@@ -1718,3 +1718,60 @@ Explore V UI ↗
 -----
 home_index_ahc
 V UI visual editor
+-----
+home_shared_agc
+Vlang Science ↗
+-----
+home_content_deg
+Vlang Science
+-----
+home_content_deh
+Unified pure-V ecosystem for scientific computing, ML/AI, quantum computing, post-quantum cryptography, data science, and simulation.
+-----
+home_content_dei
+VQL
+-----
+home_content_dej
+V Quantum Library: pure-V quantum circuits, OOM-safe state-vector, Clifford, MPS, and Lindblad simulators, QIS, and QEC.
+-----
+home_content_dfa
+VPQC
+-----
+home_content_dfb
+V Post-Quantum Cryptography: isolated pure-V FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA, and NIST IR 8547 migration tooling.
+-----
+home_content_dfc
+LangChainV
+-----
+home_content_dfd
+Composable AI engineering and agent framework for V with providers, structured outputs, RAG, MCP, and durable workflows.
+-----
+home_content_dfe
+VDL
+-----
+home_content_dff
+V Data Library: columnar Series and DataFrames, Arrow IPC, Parquet, lazy query execution, and vector search.
+-----
+home_content_dfg
+VSciML
+-----
+home_content_dfh
+Scientific Machine Learning in pure V: PINNs, Neural ODEs, Fourier Neural Operators, DeepONet, and uncertainty quantification.
+-----
+home_content_dfi
+Vlang Science Studio
+-----
+home_content_dfj
+Interactive sandboxed notebooks, visualizations, and scientific workbench for V.
+-----
+home_content_dga
+Science MCP
+-----
+home_content_dgb
+Bounded, typed Model Context Protocol (MCP) server and official agent skills for scientific computing in V.
+-----
+home_content_dgc
+VSim
+-----
+home_content_dgd
+Physics, robotics, optimal control, and reinforcement learning simulation in pure V.
