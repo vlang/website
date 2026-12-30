@@ -159,7 +159,9 @@ if (showcase) {
     document.hidden ||
     fullVideo;
 
+  let onSyncMedia = () => {};
   function syncMedia() {
+    onSyncMedia();
     slides.forEach((slide, index) => {
       const video = slide.querySelector("video");
       if (!video) return;
@@ -362,6 +364,193 @@ if (showcase) {
       video.play().catch(() => {});
       video.focus();
     });
+  const wasmPanel = showcase.querySelector("#wasm-wave-panel");
+  if (wasmPanel) {
+    const wasmSlide = wasmPanel.closest(".demo-slide");
+    const canvas = wasmPanel.querySelector("#wasm-wave-canvas");
+    const ctx = canvas?.getContext("2d", { alpha: false });
+    const telemetry = wasmPanel.querySelector("[data-wasm-telemetry]");
+    const toggleBtn = wasmPanel.querySelector('[data-wasm-action="toggle"]');
+    const playLabel = wasmPanel.dataset.i18nPlay || "Play";
+    const pauseLabel = wasmPanel.dataset.i18nPause || "Pause";
+    let sim = null;
+    let loading = false;
+    let simHandle = 0;
+    let simW = 192;
+    let simH = 120;
+    let simPreset = 0;
+    let simViz = 0;
+    let simPaused = reducedMotion.matches;
+    let simRaf = 0;
+    let imageData = null;
+    let byteCount = 0;
+    let fpsCounter = 0;
+    let fpsWindowStart = performance.now();
+    let lastStepMs = 0;
+
+    function syncSimToggle() {
+      if (!toggleBtn) return;
+      toggleBtn.setAttribute("aria-pressed", String(simPaused));
+      toggleBtn.textContent = simPaused ? playLabel : pauseLabel;
+    }
+
+    function drawSimFrame() {
+      if (!sim || !ctx) return;
+      const fbPtr = sim.sim_fb_ptr(simHandle);
+      const view = new Uint8ClampedArray(sim.memory.buffer, fbPtr, simW * simH * 4);
+      if (!imageData || imageData.width !== simW || imageData.height !== simH) {
+        imageData = ctx.createImageData(simW, simH);
+      }
+      imageData.data.set(view);
+      ctx.putImageData(imageData, 0, 0);
+    }
+
+    function updateTelemetry(now) {
+      if (!telemetry || !sim) return;
+      fpsCounter++;
+      if (now - fpsWindowStart >= 500) {
+        const fps = Math.round((fpsCounter * 1000) / (now - fpsWindowStart));
+        const kb = (byteCount / 1024).toFixed(1);
+        const ticks = sim.sim_step_count(simHandle);
+        telemetry.textContent =
+          `${kb} KB · 0 imports · ${lastStepMs.toFixed(2)} ms/step · ${fps} fps · #${ticks}`;
+        fpsCounter = 0;
+        fpsWindowStart = now;
+      }
+    }
+
+    function simActive() {
+      return (
+        Boolean(sim) &&
+        Boolean(wasmSlide) &&
+        !wasmSlide.hidden &&
+        !simPaused &&
+        inView &&
+        !document.hidden
+      );
+    }
+
+    function runSimLoop(now) {
+      simRaf = 0;
+      if (!simActive()) return;
+      const t0 = performance.now();
+      sim.sim_step(simHandle, 1);
+      lastStepMs = performance.now() - t0;
+      drawSimFrame();
+      updateTelemetry(now);
+      simRaf = requestAnimationFrame(runSimLoop);
+    }
+
+    function syncSimLoop() {
+      if (simActive()) {
+        if (!simRaf) {
+          fpsCounter = 0;
+          fpsWindowStart = performance.now();
+          simRaf = requestAnimationFrame(runSimLoop);
+        }
+      } else if (simRaf) {
+        cancelAnimationFrame(simRaf);
+        simRaf = 0;
+      }
+    }
+
+    async function ensureWasmReady() {
+      if (sim || loading || !canvas || !ctx) return;
+      loading = true;
+      try {
+        const res = await fetch(wasmPanel.dataset.wasmUrl || "/wasm/v_wave_sim.wasm");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const bytes = await res.arrayBuffer();
+        byteCount = bytes.byteLength;
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        sim = instance.exports;
+        simW = sim.sim_width();
+        simH = sim.sim_height();
+        canvas.width = simW;
+        canvas.height = simH;
+        simHandle = sim.sim_init(simPreset);
+        drawSimFrame();
+        if (telemetry) {
+          telemetry.textContent = `${(byteCount / 1024).toFixed(1)} KB · 0 imports · 0 B alloc/frame`;
+        }
+        syncSimLoop();
+      } catch (err) {
+        if (telemetry) telemetry.textContent = `WASM unavailable (${err.message})`;
+      } finally {
+        loading = false;
+      }
+    }
+
+    function injectRipple(event) {
+      if (!sim || !canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = (event.clientY - rect.top) / rect.height;
+      sim.sim_ripple(simHandle, nx, ny, 2.6, 0.075);
+      if (simPaused) {
+        sim.sim_step(simHandle, 1);
+        drawSimFrame();
+      }
+    }
+
+    let dragging = false;
+    canvas?.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      canvas.setPointerCapture?.(event.pointerId);
+      injectRipple(event);
+    });
+    canvas?.addEventListener("pointermove", (event) => {
+      if (dragging) injectRipple(event);
+    });
+    canvas?.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+    canvas?.addEventListener("pointercancel", () => {
+      dragging = false;
+    });
+
+    wasmPanel.querySelectorAll("[data-wasm-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!sim) {
+          ensureWasmReady();
+          return;
+        }
+        const action = btn.dataset.wasmAction;
+        if (action === "preset") {
+          simPreset = (simPreset + 1) % 3;
+          sim.sim_reset(simHandle, simPreset);
+          drawSimFrame();
+        } else if (action === "palette") {
+          simViz = (simViz + 1) % 2;
+          sim.sim_set_viz_mode(simHandle, simViz);
+          drawSimFrame();
+        } else if (action === "toggle") {
+          simPaused = !simPaused;
+          syncSimToggle();
+          syncSimLoop();
+        } else if (action === "step") {
+          sim.sim_step(simHandle, 1);
+          drawSimFrame();
+          if (telemetry) {
+            const kb = (byteCount / 1024).toFixed(1);
+            telemetry.textContent = `${kb} KB · 0 imports · #${sim.sim_step_count(simHandle)}`;
+          }
+        } else if (action === "reset") {
+          sim.sim_reset(simHandle, simPreset);
+          drawSimFrame();
+        }
+      });
+    });
+
+    syncSimToggle();
+    onSyncMedia = () => {
+      if (wasmSlide && !wasmSlide.hidden) {
+        ensureWasmReady();
+      }
+      syncSimLoop();
+    };
+  }
   syncButton();
 }
 

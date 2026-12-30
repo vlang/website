@@ -86,6 +86,7 @@ fn main() {
 		eprintln('Traffic tracking is disabled (set VLANG_DB_CONNINFO to enable it).')
 	}
 	app.static_mime_types['.vtt'] = 'text/vtt; charset=utf-8'
+	app.static_mime_types['.wasm'] = 'application/wasm'
 	// app.serve_static('/favicon.ico', 'src/assets/favicon.ico')
 	// makes all static files available.
 	app.mount_static_folder_at(os.resource_abs_path('static'), '/')!

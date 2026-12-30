@@ -1718,3 +1718,48 @@ V UI を詳しく見る ↗
 -----
 home_index_ahc
 V UI のビジュアルエディタ
+-----
+home_index_ahd
+ライブ V → WASM シミュレーション
+-----
+home_index_ahe
+インタラクティブな WebAssembly 波動シミュレーション操作
+-----
+home_index_ahf
+V からコンパイルされた WebAssembly で動作するリアルタイム 2D 波動・粒子シミュレーション
+-----
+home_index_ahg
+V → WebAssembly · インポートゼロ
+-----
+home_index_ahh
+純粋な V。
+-----
+home_index_ahi
+ブラウザでそのまま動作。
+-----
+home_index_ahj
+キャンバスをクリックまたはドラッグして波紋を追加できます。純粋な V からホストインポート不要・毎フレーム割り当てゼロの 24 KB 自立型 WebAssembly モジュールへコンパイルされています。
+-----
+home_index_aia
+V ソースを見る ↗
+-----
+home_index_aib
+WASM Playground を試す ↗
+-----
+home_index_aic
+プリセット
+-----
+home_index_aid
+配色
+-----
+home_index_aie
+一時停止
+-----
+home_index_aif
+再生
+-----
+home_index_aig
+1ステップ
+-----
+home_index_aih
+リセット

@@ -1718,3 +1718,48 @@ Explore V UI ↗
 -----
 home_index_ahc
 V UI visual editor
+-----
+home_index_ahd
+Live V → WASM simulation
+-----
+home_index_ahe
+Interactive WebAssembly wave simulation controls
+-----
+home_index_ahf
+Real-time 2D wave and particle simulation running in WebAssembly compiled from V
+-----
+home_index_ahg
+V → WebAssembly · Zero imports
+-----
+home_index_ahh
+Pure V.
+-----
+home_index_ahi
+Live in browser.
+-----
+home_index_ahj
+Click or drag on the simulation to inject ripples. Compiled from pure V to a 24 KB freestanding WebAssembly module with zero host imports and zero allocations per frame.
+-----
+home_index_aia
+View V source ↗
+-----
+home_index_aib
+Try WASM playground ↗
+-----
+home_index_aic
+Preset
+-----
+home_index_aid
+Palette
+-----
+home_index_aie
+Pause
+-----
+home_index_aif
+Play
+-----
+home_index_aig
+Step
+-----
+home_index_aih
+Reset

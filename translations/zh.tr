@@ -1718,3 +1718,48 @@ home_index_ahb
 -----
 home_index_ahc
 V UI 可视化编辑器
+-----
+home_index_ahd
+实时 V → WASM 模拟
+-----
+home_index_ahe
+交互式 WebAssembly 波动模拟控制
+-----
+home_index_ahf
+从 V 编译为 WebAssembly 并实时运行的 2D 波动与粒子模拟
+-----
+home_index_ahg
+V → WebAssembly · 零宿主导入
+-----
+home_index_ahh
+纯正 V 语言。
+-----
+home_index_ahi
+浏览器实时运行。
+-----
+home_index_ahj
+点击或拖动画面即可激发波纹。由纯 V 代码直接编译为仅 24 KB 的独立 WebAssembly 模块，零宿主导入且每帧零内存分配。
+-----
+home_index_aia
+查看 V 源码 ↗
+-----
+home_index_aib
+体验 WASM 演练场 ↗
+-----
+home_index_aic
+预设
+-----
+home_index_aid
+配色
+-----
+home_index_aie
+暂停
+-----
+home_index_aif
+播放
+-----
+home_index_aig
+单步
+-----
+home_index_aih
+重置
