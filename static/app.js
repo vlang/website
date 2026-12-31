@@ -369,6 +369,10 @@ if (showcase) {
     const wasmSlide = wasmPanel.closest(".demo-slide");
     const canvas = wasmPanel.querySelector("#wasm-wave-canvas");
     const ctx = canvas?.getContext("2d", { alpha: false });
+    const simCanvas = document.createElement("canvas");
+    const simCtx = simCanvas.getContext("2d");
+    const bloomCanvas = document.createElement("canvas");
+    const bloomCtx = bloomCanvas.getContext("2d");
     const telemetry = wasmPanel.querySelector("[data-wasm-telemetry]");
     const toggleBtn = wasmPanel.querySelector('[data-wasm-action="toggle"]');
     const playLabel = wasmPanel.dataset.i18nPlay || "Play";
@@ -387,6 +391,31 @@ if (showcase) {
     let fpsCounter = 0;
     let fpsWindowStart = performance.now();
     let lastStepMs = 0;
+    let vignetteGrad = null;
+    let vigW = 0;
+    let vigH = 0;
+    let lastNx = 0.5;
+    let lastNy = 0.5;
+
+    function syncCanvasSize() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.round((rect.width || 640) * dpr));
+      const targetH = Math.max(200, Math.round((rect.height || 400) * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        vignetteGrad = null;
+      }
+    }
+
+    if (canvas && "ResizeObserver" in window) {
+      new ResizeObserver(() => {
+        syncCanvasSize();
+        if (sim && imageData) compositeFrame();
+      }).observe(wasmPanel);
+    }
 
     function syncSimToggle() {
       if (!toggleBtn) return;
@@ -394,15 +423,59 @@ if (showcase) {
       toggleBtn.textContent = simPaused ? playLabel : pauseLabel;
     }
 
+    function compositeFrame() {
+      if (!ctx || !canvas) return;
+      const dw = canvas.width;
+      const dh = canvas.height;
+      if (dw <= 0 || dh <= 0) return;
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.filter = "none";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(simCanvas, 0, 0, dw, dh);
+
+      if (bloomCtx && bloomCanvas.width > 0 && bloomCanvas.height > 0) {
+        bloomCtx.globalCompositeOperation = "source-over";
+        bloomCtx.imageSmoothingEnabled = true;
+        bloomCtx.imageSmoothingQuality = "medium";
+        bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+        bloomCtx.drawImage(simCanvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.28;
+        ctx.filter = "blur(8px)";
+        ctx.drawImage(bloomCanvas, 0, 0, dw, dh);
+        ctx.restore();
+      }
+
+      if (!vignetteGrad || vigW !== dw || vigH !== dh) {
+        vigW = dw;
+        vigH = dh;
+        const cx = dw * 0.5;
+        const cy = dh * 0.5;
+        const rOut = Math.hypot(cx, cy);
+        vignetteGrad = ctx.createRadialGradient(cx, cy, rOut * 0.65, cx, cy, rOut);
+        vignetteGrad.addColorStop(0, "rgba(2, 5, 14, 0)");
+        vignetteGrad.addColorStop(1, "rgba(2, 5, 14, 0.34)");
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = vignetteGrad;
+      ctx.fillRect(0, 0, dw, dh);
+    }
+
     function drawSimFrame() {
-      if (!sim || !ctx) return;
+      if (!sim || !simCtx || !ctx) return;
       const fbPtr = sim.sim_fb_ptr(simHandle);
       const view = new Uint8ClampedArray(sim.memory.buffer, fbPtr, simW * simH * 4);
       if (!imageData || imageData.width !== simW || imageData.height !== simH) {
-        imageData = ctx.createImageData(simW, simH);
+        imageData = simCtx.createImageData(simW, simH);
       }
       imageData.data.set(view);
-      ctx.putImageData(imageData, 0, 0);
+      simCtx.putImageData(imageData, 0, 0);
+      compositeFrame();
     }
 
     function updateTelemetry(now) {
@@ -455,7 +528,7 @@ if (showcase) {
     }
 
     async function ensureWasmReady() {
-      if (sim || loading || !canvas || !ctx) return;
+      if (sim || loading || !canvas || !ctx || !simCtx) return;
       loading = true;
       try {
         const res = await fetch(wasmPanel.dataset.wasmUrl || "/wasm/v_wave_sim.wasm");
@@ -466,8 +539,11 @@ if (showcase) {
         sim = instance.exports;
         simW = sim.sim_width();
         simH = sim.sim_height();
-        canvas.width = simW;
-        canvas.height = simH;
+        simCanvas.width = simW;
+        simCanvas.height = simH;
+        bloomCanvas.width = Math.max(64, simW >> 1);
+        bloomCanvas.height = Math.max(40, simH >> 1);
+        syncCanvasSize();
         simHandle = sim.sim_init(simPreset);
         drawSimFrame();
         if (telemetry) {
@@ -481,13 +557,30 @@ if (showcase) {
       }
     }
 
-    function injectRipple(event) {
+    function injectRipple(event, isInitial) {
       if (!sim || !canvas) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const nx = (event.clientX - rect.left) / rect.width;
-      const ny = (event.clientY - rect.top) / rect.height;
-      sim.sim_ripple(simHandle, nx, ny, 2.6, 0.075);
+      const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      if (isInitial) {
+        sim.sim_ripple(simHandle, nx, ny, 2.8, 0.072);
+      } else {
+        const dist = Math.hypot(nx - lastNx, ny - lastNy);
+        const steps = Math.max(1, Math.min(14, Math.ceil(dist / 0.018)));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          sim.sim_ripple(
+            simHandle,
+            lastNx + (nx - lastNx) * t,
+            lastNy + (ny - lastNy) * t,
+            1.7,
+            0.055,
+          );
+        }
+      }
+      lastNx = nx;
+      lastNy = ny;
       if (simPaused) {
         sim.sim_step(simHandle, 1);
         drawSimFrame();
@@ -497,18 +590,19 @@ if (showcase) {
     let dragging = false;
     canvas?.addEventListener("pointerdown", (event) => {
       dragging = true;
+      wasmPanel.classList.add("is-dragging");
       canvas.setPointerCapture?.(event.pointerId);
-      injectRipple(event);
+      injectRipple(event, true);
     });
     canvas?.addEventListener("pointermove", (event) => {
-      if (dragging) injectRipple(event);
+      if (dragging) injectRipple(event, false);
     });
-    canvas?.addEventListener("pointerup", () => {
+    const endRipple = () => {
       dragging = false;
-    });
-    canvas?.addEventListener("pointercancel", () => {
-      dragging = false;
-    });
+      wasmPanel.classList.remove("is-dragging");
+    };
+    canvas?.addEventListener("pointerup", endRipple);
+    canvas?.addEventListener("pointercancel", endRipple);
 
     wasmPanel.querySelectorAll("[data-wasm-action]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -522,7 +616,7 @@ if (showcase) {
           sim.sim_reset(simHandle, simPreset);
           drawSimFrame();
         } else if (action === "palette") {
-          simViz = (simViz + 1) % 2;
+          simViz = (simViz + 1) % 3;
           sim.sim_set_viz_mode(simHandle, simViz);
           drawSimFrame();
         } else if (action === "toggle") {

@@ -1,4 +1,4 @@
-// Pure V freestanding WebAssembly 2D isotropic wave & particle simulation.
+// Pure V freestanding WebAssembly 2D liquid-caustic wave & particle simulation.
 // Compile: v -gc none -b wasm -prod -o static/wasm/v_wave_sim.wasm static/wasm/v_wave_sim.v
 
 module main
@@ -6,22 +6,25 @@ module main
 const grid_w = 192
 const grid_h = 120
 const grid_len = 23040
-const num_particles = 96
+const num_particles = 48
 
 pub struct SimState {
 pub mut:
-	h0       [23040]f32
-	h1       [23040]f32
-	vort     [23040]f32
-	fb       [23040]u32
-	px       [96]f32
-	py       [96]f32
-	pvx      [96]f32
-	pvy      [96]f32
-	tick     i32
-	preset   i32
-	viz_mode i32
-	energy   f32
+	h0        [23040]f32
+	h1        [23040]f32
+	vort      [23040]f32
+	trail     [23040]f32
+	fb        [23040]u32
+	aces_lut  [512]u32
+	rsqrt_lut [256]f32
+	px        [48]f32
+	py        [48]f32
+	pvx       [48]f32
+	pvy       [48]f32
+	tick      i32
+	preset    i32
+	viz_mode  i32
+	energy    f32
 }
 
 @[inline]
@@ -67,6 +70,29 @@ fn fast_cos(x f32) f32 {
 }
 
 @[direct_array_access]
+fn build_luts(handle u32) {
+	mut s := unsafe { &SimState(voidptr(handle)) }
+	for i in 0 .. 512 {
+		x := f32(i) * (f32(3.0) / f32(511.0))
+		a := (x * (f32(2.51) * x + f32(0.03))) / (x * (f32(2.43) * x + f32(0.59)) + f32(0.14))
+		s.aces_lut[i] = u32(clamp_i32(i32(clamp_f32(a, f32(0.0), f32(1.0)) * f32(255.0)), 0, 255))
+	}
+	for i in 0 .. 256 {
+		g2 := f32(i) * (f32(16.0) / f32(255.0))
+		// 3-step Newton-Raphson rsqrt(1 + g2) for zero host math imports
+		mut y := f32(1.0) / (f32(1.0) + g2 * f32(0.45))
+		if g2 > f32(0.0001) {
+			a := f32(1.0) + g2
+			y = f32(0.5) * y * (f32(3.0) - a * y * y)
+			y = f32(0.5) * y * (f32(3.0) - a * y * y)
+			y = f32(0.5) * y * (f32(3.0) - a * y * y)
+			y = f32(0.5) * y * (f32(3.0) - a * y * y)
+		}
+		s.rsqrt_lut[i] = clamp_f32(y, f32(0.1), f32(1.0))
+	}
+}
+
+@[direct_array_access]
 fn seed_particles(handle u32) {
 	mut s := unsafe { &SimState(voidptr(handle)) }
 	mut seed := u32(0x13579bdf)
@@ -93,25 +119,35 @@ pub fn sim_reset(handle u32, preset i32) {
 		s.h0[i] = f32(0.0)
 		s.h1[i] = f32(0.0)
 		s.vort[i] = f32(0.0)
-		s.fb[i] = u32(0xff120c09)
+		s.trail[i] = f32(0.0)
+		s.fb[i] = u32(0xff140803)
 	}
 	seed_particles(handle)
 	if s.preset == 0 {
-		sim_ripple(handle, f32(0.35), f32(0.50), f32(2.4), f32(0.065))
-		sim_ripple(handle, f32(0.65), f32(0.50), f32(-2.4), f32(0.065))
+		sim_ripple(handle, f32(0.32), f32(0.48), f32(2.2), f32(0.072))
+		sim_ripple(handle, f32(0.68), f32(0.52), f32(-2.2), f32(0.072))
+		sim_ripple(handle, f32(0.50), f32(0.28), f32(1.4), f32(0.056))
 	} else if s.preset == 1 {
 		for k in 0 .. 6 {
 			ang := f32(k) * f32(1.04719755)
 			nx := f32(0.5) + f32(0.22) * fast_cos(ang)
 			ny := f32(0.5) + f32(0.22) * fast_sin(ang)
 			sign := if k % 2 == 0 { f32(1.8) } else { f32(-1.8) }
-			sim_ripple(handle, nx, ny, sign, f32(0.05))
+			sim_ripple(handle, nx, ny, sign, f32(0.058))
 		}
 	} else {
-		sim_ripple(handle, f32(0.28), f32(0.34), f32(2.2), f32(0.055))
-		sim_ripple(handle, f32(0.72), f32(0.34), f32(2.2), f32(0.055))
-		sim_ripple(handle, f32(0.50), f32(0.70), f32(-2.6), f32(0.065))
+		sim_ripple(handle, f32(0.26), f32(0.32), f32(2.1), f32(0.064))
+		sim_ripple(handle, f32(0.74), f32(0.32), f32(2.1), f32(0.064))
+		sim_ripple(handle, f32(0.50), f32(0.70), f32(-2.4), f32(0.072))
 	}
+	// Pre-warm 30 steps so Frame 0 showcases shimmering concentric caustic interference
+	for _ in 0 .. 30 {
+		s.tick++
+		drive_emitters(handle)
+		wave_substep(handle, f32(0.990))
+		step_particles(handle)
+	}
+	s.tick = 0
 	render_frame(handle)
 }
 
@@ -120,6 +156,7 @@ pub fn sim_init(preset i32) u32 {
 	mut s := &SimState{}
 	s.viz_mode = 0
 	handle := u32(voidptr(s))
+	build_luts(handle)
 	sim_reset(handle, preset)
 	return handle
 }
@@ -155,7 +192,7 @@ pub fn sim_energy(handle u32) f32 {
 @[export: 'sim_set_viz_mode']
 pub fn sim_set_viz_mode(handle u32, mode i32) {
 	mut s := unsafe { &SimState(voidptr(handle)) }
-	s.viz_mode = clamp_i32(mode, 0, 1)
+	s.viz_mode = clamp_i32(mode, 0, 2)
 	render_frame(handle)
 }
 
@@ -182,8 +219,8 @@ pub fn sim_ripple(handle u32, nx f32, ny f32, strength f32, radius f32) {
 				w := falloff * falloff
 				idx := row + x
 				s.h0[idx] = clamp_f32(s.h0[idx] + strength * w, f32(-3.5), f32(3.5))
-				s.vort[idx] = clamp_f32(s.vort[idx] + (dx - dy) * f32(0.04) * strength * w,
-					f32(-2.0), f32(2.0))
+				s.vort[idx] = clamp_f32(s.vort[idx] + (dx - dy) * f32(0.045) * strength * w,
+					f32(-2.2), f32(2.2))
 			}
 		}
 	}
@@ -192,7 +229,7 @@ pub fn sim_ripple(handle u32, nx f32, ny f32, strength f32, radius f32) {
 @[direct_array_access]
 fn wave_substep(handle u32, damping f32) {
 	mut s := unsafe { &SimState(voidptr(handle)) }
-	c2 := f32(0.21)
+	c2 := f32(0.22)
 	mut energy_acc := f32(0.0)
 	for y in 1 .. grid_h - 1 {
 		row := y * grid_w
@@ -207,7 +244,8 @@ fn wave_substep(handle u32, damping f32) {
 			next := (f32(2.0) * center - s.h1[idx] + c2 * lap) * damping
 			clamped := clamp_f32(next, f32(-3.5), f32(3.5))
 			s.h1[idx] = clamped
-			s.vort[idx] = s.vort[idx] * f32(0.988) + (axial * f32(0.25) - center) * f32(0.18)
+			s.vort[idx] = s.vort[idx] * f32(0.986) + (axial * f32(0.25) - center) * f32(0.20)
+			s.trail[idx] *= f32(0.84)
 			energy_acc += clamped * clamped
 		}
 	}
@@ -217,12 +255,12 @@ fn wave_substep(handle u32, damping f32) {
 		s.h1[i] = tmp
 	}
 	for x in 0 .. grid_w {
-		s.h0[x] = s.h0[grid_w + x] * f32(0.85)
-		s.h0[(grid_h - 1) * grid_w + x] = s.h0[(grid_h - 2) * grid_w + x] * f32(0.85)
+		s.h0[x] = s.h0[grid_w + x] * f32(0.86)
+		s.h0[(grid_h - 1) * grid_w + x] = s.h0[(grid_h - 2) * grid_w + x] * f32(0.86)
 	}
 	for y in 0 .. grid_h {
-		s.h0[y * grid_w] = s.h0[y * grid_w + 1] * f32(0.85)
-		s.h0[y * grid_w + grid_w - 1] = s.h0[y * grid_w + grid_w - 2] * f32(0.85)
+		s.h0[y * grid_w] = s.h0[y * grid_w + 1] * f32(0.86)
+		s.h0[y * grid_w + grid_w - 1] = s.h0[y * grid_w + grid_w - 2] * f32(0.86)
 	}
 	s.energy = energy_acc / f32(grid_len)
 }
@@ -230,26 +268,26 @@ fn wave_substep(handle u32, damping f32) {
 @[direct_array_access]
 fn drive_emitters(handle u32) {
 	mut s := unsafe { &SimState(voidptr(handle)) }
-	t := f32(s.tick) * f32(0.11)
+	t := f32(s.tick) * f32(0.105)
 	if s.preset == 0 {
 		amp := fast_sin(t) * f32(0.14)
 		x1 := i32(f32(grid_w) * f32(0.32))
 		x2 := i32(f32(grid_w) * f32(0.68))
 		cy := grid_h / 2
-		s.h0[cy * grid_w + x1] = clamp_f32(s.h0[cy * grid_w + x1] + amp, f32(-3.0), f32(3.0))
-		s.h0[cy * grid_w + x2] = clamp_f32(s.h0[cy * grid_w + x2] - amp, f32(-3.0), f32(3.0))
+		s.h0[cy * grid_w + x1] = clamp_f32(s.h0[cy * grid_w + x1] + amp, f32(-3.2), f32(3.2))
+		s.h0[cy * grid_w + x2] = clamp_f32(s.h0[cy * grid_w + x2] - amp, f32(-3.2), f32(3.2))
 	} else if s.preset == 1 {
-		ang := f32(s.tick) * f32(0.045)
+		ang := f32(s.tick) * f32(0.048)
 		ex := clamp_i32(i32(f32(grid_w) * (f32(0.5) + f32(0.24) * fast_cos(ang))), 2, grid_w - 3)
 		ey := clamp_i32(i32(f32(grid_h) * (f32(0.5) + f32(0.24) * fast_sin(ang))), 2, grid_h - 3)
-		s.h0[ey * grid_w + ex] = clamp_f32(s.h0[ey * grid_w + ex] + f32(0.32), f32(-3.0), f32(3.0))
+		s.h0[ey * grid_w + ex] = clamp_f32(s.h0[ey * grid_w + ex] + f32(0.26), f32(-3.2), f32(3.2))
 	} else {
-		amp := fast_sin(t * f32(1.3)) * f32(0.13)
+		amp := fast_sin(t * f32(1.25)) * f32(0.13)
 		y1 := grid_h / 3
 		y2 := (grid_h * 2) / 3
 		x_mid := grid_w / 4
-		s.h0[y1 * grid_w + x_mid] = clamp_f32(s.h0[y1 * grid_w + x_mid] + amp, f32(-3.0), f32(3.0))
-		s.h0[y2 * grid_w + x_mid] = clamp_f32(s.h0[y2 * grid_w + x_mid] + amp, f32(-3.0), f32(3.0))
+		s.h0[y1 * grid_w + x_mid] = clamp_f32(s.h0[y1 * grid_w + x_mid] + amp, f32(-3.2), f32(3.2))
+		s.h0[y2 * grid_w + x_mid] = clamp_f32(s.h0[y2 * grid_w + x_mid] + amp, f32(-3.2), f32(3.2))
 	}
 }
 
@@ -259,89 +297,124 @@ fn step_particles(handle u32) {
 	for i in 0 .. num_particles {
 		px := s.px[i]
 		py := s.py[i]
-		ix := clamp_i32(i32(px), 1, grid_w - 2)
-		iy := clamp_i32(i32(py), 1, grid_h - 2)
+		ix := clamp_i32(i32(px), 2, grid_w - 3)
+		iy := clamp_i32(i32(py), 2, grid_h - 3)
 		idx := iy * grid_w + ix
 		gx := (s.h0[idx + 1] - s.h0[idx - 1]) * f32(0.5)
 		gy := (s.h0[idx + grid_w] - s.h0[idx - grid_w]) * f32(0.5)
-		s.pvx[i] = clamp_f32(s.pvx[i] * f32(0.92) + (-gx * f32(0.55) - gy * f32(0.22)), f32(-1.8),
+		s.pvx[i] = clamp_f32(s.pvx[i] * f32(0.92) + (-gx * f32(0.62) - gy * f32(0.26)), f32(-1.8),
 			f32(1.8))
-		s.pvy[i] = clamp_f32(s.pvy[i] * f32(0.92) + (-gy * f32(0.55) + gx * f32(0.22)), f32(-1.8),
+		s.pvy[i] = clamp_f32(s.pvy[i] * f32(0.92) + (-gy * f32(0.62) + gx * f32(0.26)), f32(-1.8),
 			f32(1.8))
 		mut nx := px + s.pvx[i]
 		mut ny := py + s.pvy[i]
-		if nx < f32(3.0) {
-			nx = f32(3.0)
+		if nx < f32(4.0) {
+			nx = f32(4.0)
 			s.pvx[i] = -s.pvx[i] * f32(0.6)
-		} else if nx > f32(grid_w - 4) {
-			nx = f32(grid_w - 4)
+		} else if nx > f32(grid_w - 5) {
+			nx = f32(grid_w - 5)
 			s.pvx[i] = -s.pvx[i] * f32(0.6)
 		}
-		if ny < f32(3.0) {
-			ny = f32(3.0)
+		if ny < f32(4.0) {
+			ny = f32(4.0)
 			s.pvy[i] = -s.pvy[i] * f32(0.6)
-		} else if ny > f32(grid_h - 4) {
-			ny = f32(grid_h - 4)
+		} else if ny > f32(grid_h - 5) {
+			ny = f32(grid_h - 5)
 			s.pvy[i] = -s.pvy[i] * f32(0.6)
 		}
 		s.px[i] = nx
 		s.py[i] = ny
-	}
-}
 
-@[inline]
-fn pack_rgba(r i32, g i32, b i32) u32 {
-	rr := u32(clamp_i32(r, 0, 255))
-	gg := u32(clamp_i32(g, 0, 255))
-	bb := u32(clamp_i32(b, 0, 255))
-	return u32(0xff000000) | (bb << 16) | (gg << 8) | rr
+		// Delicate bioluminescent sub-pixel particle speck (bilinear center + faint cardinal)
+		cx := clamp_i32(i32(nx), 2, grid_w - 3)
+		cy := clamp_i32(i32(ny), 2, grid_h - 3)
+		ci := cy * grid_w + cx
+		s.trail[ci] = clamp_f32(s.trail[ci] + f32(0.45), f32(0.0), f32(0.75))
+		s.trail[ci - 1] = clamp_f32(s.trail[ci - 1] + f32(0.08), f32(0.0), f32(0.45))
+		s.trail[ci + 1] = clamp_f32(s.trail[ci + 1] + f32(0.08), f32(0.0), f32(0.45))
+		s.trail[ci - grid_w] = clamp_f32(s.trail[ci - grid_w] + f32(0.08), f32(0.0), f32(0.45))
+		s.trail[ci + grid_w] = clamp_f32(s.trail[ci + grid_w] + f32(0.08), f32(0.0), f32(0.45))
+	}
 }
 
 @[direct_array_access]
 fn render_frame(handle u32) {
 	mut s := unsafe { &SimState(voidptr(handle)) }
+	mode := s.viz_mode
 	for y in 0 .. grid_h {
 		row := y * grid_w
-		y_up := if y > 0 { (y - 1) * grid_w } else { row }
 		y_dn := if y < grid_h - 1 { (y + 1) * grid_w } else { row }
 		for x in 0 .. grid_w {
 			idx := row + x
 			h := s.h0[idx]
-			x_l := if x > 0 { x - 1 } else { x }
 			x_r := if x < grid_w - 1 { x + 1 } else { x }
-			dx := s.h0[row + x_r] - s.h0[row + x_l]
-			dy := s.h0[y_dn + x] - s.h0[y_up + x]
-			slope := dx * dx + dy * dy
-			spec := clamp_f32((dx * f32(-0.6) + dy * f32(-0.8)) * f32(1.4), f32(0.0), f32(1.2))
-			if s.viz_mode == 1 {
-				abs_h := if h < 0 { -h } else { h }
-				pos := if h > 0 { h } else { f32(0.0) }
-				neg := if h < 0 { -h } else { f32(0.0) }
-				r := i32(f32(11.0) + pos * f32(125.0) + spec * f32(80.0))
-				g := i32(f32(16.0) + abs_h * f32(95.0) + slope * f32(45.0) + spec * f32(90.0))
-				b := i32(f32(28.0) + neg * f32(145.0) + abs_h * f32(60.0) + spec * f32(110.0))
-				s.fb[idx] = pack_rgba(r, g, b)
-			} else {
-				abs_h := if h < 0 { -h } else { h }
-				caustic := clamp_f32(slope * f32(2.6) + spec * f32(0.85), f32(0.0), f32(1.5))
-				crest := if h > 0 { h } else { f32(0.0) }
-				trough := if h < 0 { -h } else { f32(0.0) }
-				r := i32(f32(10.0) + caustic * f32(82.0) + crest * f32(96.0))
-				g := i32(f32(16.0) + caustic * f32(128.0) + crest * f32(118.0) + abs_h * f32(28.0))
-				b := i32(f32(28.0) + caustic * f32(150.0) + crest * f32(145.0) + trough * f32(72.0))
-				s.fb[idx] = pack_rgba(r, g, b)
+			dx := (s.h0[row + x_r] - h) * f32(2.6)
+			dy := (s.h0[y_dn + x] - h) * f32(2.6)
+			g2 := dx * dx + dy * dy
+			mut gi := i32(g2 * f32(15.9375))
+			if gi > 255 {
+				gi = 255
 			}
+			inv_n := s.rsqrt_lut[gi]
+			nnx := -dx * inv_n
+			nny := -dy * inv_n
+			nnz := inv_n
+
+			// Key Fresnel specular L1 = normalize(-0.52, -0.68, 0.52)
+			d1 := nnx * f32(-0.521) + nny * f32(-0.681) + nnz * f32(0.521)
+			mut spec := f32(0.0)
+			if d1 > f32(0.0) {
+				s2 := d1 * d1
+				s4 := s2 * s2
+				s8 := s4 * s4
+				spec = s8 * s8
+			}
+			// Secondary cool rim light
+			d2 := nnx * f32(0.62) + nny * f32(0.48) + nnz * f32(0.62)
+			mut rim := f32(0.0)
+			if d2 > f32(0.0) {
+				r2 := d2 * d2
+				r4 := r2 * r2
+				r8 := r4 * r4
+				rim = r8 * r8
+			}
+
+			caustic := clamp_f32(g2 * f32(0.52), f32(0.0), f32(1.3))
+			abs_h := if h < f32(0.0) { -h } else { h }
+			crest := if h > f32(0.0) { h } else { f32(0.0) }
+			trough := if h < f32(0.0) { -h } else { f32(0.0) }
+			tr := s.trail[idx] * f32(0.45)
+
+			mut lr := f32(0.0)
+			mut lg := f32(0.0)
+			mut lb := f32(0.0)
+
+			if mode == 1 {
+				// Aurora Plasma: midnight indigo -> emerald-cyan & violet-magenta arcs -> golden peaks
+				lr = f32(0.018) + trough * f32(0.92) + caustic * f32(0.36) + spec * f32(1.42) + tr * f32(0.52)
+				lg = f32(0.026) + crest * f32(0.84) + caustic * f32(0.72) + rim * f32(0.62) + spec * f32(1.18) + tr * f32(0.88)
+				lb = f32(0.064) + abs_h * f32(0.66) + trough * f32(0.78) + caustic * f32(0.98) + rim * f32(0.95) + spec * f32(1.12) + tr * f32(1.05)
+			} else if mode == 2 {
+				// Electric Mercury: liquid-chrome waves over obsidian with ice-blue caustics
+				metal := caustic * f32(0.68) + abs_h * f32(0.32)
+				lr = f32(0.018) + metal * f32(0.84) + spec * f32(1.55) + rim * f32(0.52) + tr * f32(0.72)
+				lg = f32(0.024) + metal * f32(0.98) + spec * f32(1.62) + rim * f32(0.70) + tr * f32(0.88)
+				lb = f32(0.048) + metal * f32(1.24) + spec * f32(1.72) + rim * f32(0.98) + tr * f32(1.02)
+			} else {
+				// Abyssal Caustics: deep sapphire-obsidian water -> glowing aqua ridges -> bright Fresnel crests
+				lr = f32(0.012) + caustic * f32(0.18) + crest * f32(0.24) + spec * f32(1.38) + rim * f32(0.24) + tr * f32(0.40)
+				lg = f32(0.032) + caustic * f32(0.74) + crest * f32(0.66) + spec * f32(1.52) + rim * f32(0.64) + tr * f32(0.86)
+				lb = f32(0.082) + caustic * f32(1.24) + crest * f32(1.02) + trough * f32(0.34) + spec * f32(1.68) + rim * f32(0.94) + tr * f32(1.14)
+			}
+
+			mut ri := i32(lr * f32(170.33))
+			mut gi_c := i32(lg * f32(170.33))
+			mut bi := i32(lb * f32(170.33))
+			if ri < 0 { ri = 0 } else if ri > 511 { ri = 511 }
+			if gi_c < 0 { gi_c = 0 } else if gi_c > 511 { gi_c = 511 }
+			if bi < 0 { bi = 0 } else if bi > 511 { bi = 511 }
+			s.fb[idx] = u32(0xff000000) | (s.aces_lut[bi] << 16) | (s.aces_lut[gi_c] << 8) | s.aces_lut[ri]
 		}
-	}
-	for i in 0 .. num_particles {
-		cx := clamp_i32(i32(s.px[i]), 1, grid_w - 2)
-		cy := clamp_i32(i32(s.py[i]), 1, grid_h - 2)
-		cidx := cy * grid_w + cx
-		s.fb[cidx] = pack_rgba(224, 244, 255)
-		s.fb[cidx - 1] = pack_rgba(140, 198, 250)
-		s.fb[cidx + 1] = pack_rgba(140, 198, 250)
-		s.fb[cidx - grid_w] = pack_rgba(140, 198, 250)
-		s.fb[cidx + grid_w] = pack_rgba(140, 198, 250)
 	}
 }
 
@@ -352,7 +425,7 @@ pub fn sim_step(handle u32, substeps i32) {
 	for _ in 0 .. steps {
 		s.tick++
 		drive_emitters(handle)
-		wave_substep(handle, f32(0.992))
+		wave_substep(handle, f32(0.990))
 		step_particles(handle)
 	}
 	render_frame(handle)
