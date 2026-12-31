@@ -1718,3 +1718,47 @@ V UI'ı keşfedin ↗
 home_index_ahc
 V UI görsel editörü
 -----
+home_index_ahd
+Canlı V → WASM simülasyonu
+-----
+home_index_ahe
+Etkileşimli WebAssembly dalga simülasyonu denetimleri
+-----
+home_index_ahf
+V’den derlenmiş WebAssembly üzerinde çalışan gerçek zamanlı 2B dalga ve parçacık simülasyonu
+-----
+home_index_ahg
+V → WebAssembly · Sıfır içe aktarım
+-----
+home_index_ahh
+Saf V.
+-----
+home_index_ahi
+Tarayıcıda canlı.
+-----
+home_index_ahj
+Dalga oluşturmak için simülasyona tıklayın veya sürükleyin. Saf V’den konak içe aktarımı olmadan ve kare başına sıfır bellek ayırmayla 24 KB bağımsız bir WebAssembly modülüne derlenmiştir.
+-----
+home_index_aia
+V kaynağını gör ↗
+-----
+home_index_aib
+WASM oyun alanını dene ↗
+-----
+home_index_aic
+Sahne
+-----
+home_index_aid
+Palet
+-----
+home_index_aie
+Duraklat
+-----
+home_index_aif
+Oynat
+-----
+home_index_aig
+Adım
+-----
+home_index_aih
+Sıfırla

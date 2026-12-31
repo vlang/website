@@ -1718,3 +1718,48 @@ Découvrir V UI ↗
 -----
 home_index_ahc
 Éditeur visuel V UI
+-----
+home_index_ahd
+Simulation V → WASM en direct
+-----
+home_index_ahe
+Contrôles interactifs de la simulation d’ondes WebAssembly
+-----
+home_index_ahf
+Simulation 2D en temps réel d’ondes et de particules en WebAssembly compilée depuis V
+-----
+home_index_ahg
+V → WebAssembly · Zéro import
+-----
+home_index_ahh
+Pur V.
+-----
+home_index_ahi
+En direct dans le navigateur.
+-----
+home_index_ahj
+Cliquez ou glissez sur la simulation pour créer des ondes. Compilée en pur V vers un module WebAssembly autonome de 24 Ko sans imports hôtes ni allocations par image.
+-----
+home_index_aia
+Voir la source V ↗
+-----
+home_index_aib
+Essayer le playground WASM ↗
+-----
+home_index_aic
+Préréglage
+-----
+home_index_aid
+Palette
+-----
+home_index_aie
+Pause
+-----
+home_index_aif
+Lecture
+-----
+home_index_aig
+Pas
+-----
+home_index_aih
+Réinitialiser

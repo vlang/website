@@ -1717,3 +1717,48 @@ home_index_ahb
 -----
 home_index_ahc
 Визуальный редактор V UI
+-----
+home_index_ahd
+Живая симуляция V → WASM
+-----
+home_index_ahe
+Интерактивное управление WebAssembly-симуляцией волн
+-----
+home_index_ahf
+2D-симуляция волн и частиц в реальном времени на WebAssembly, скомпилированная из V
+-----
+home_index_ahg
+V → WebAssembly · Без импортов
+-----
+home_index_ahh
+Чистый V.
+-----
+home_index_ahi
+Прямо в браузере.
+-----
+home_index_ahj
+Кликните или проведите по симуляции, чтобы создать волны. Скомпилировано из чистого V в автономный модуль WebAssembly размером 24 КБ без импортов хоста и без аллокаций на кадр.
+-----
+home_index_aia
+Исходный код на V ↗
+-----
+home_index_aib
+Открыть WASM-песочницу ↗
+-----
+home_index_aic
+Сцена
+-----
+home_index_aid
+Палитра
+-----
+home_index_aie
+Пауза
+-----
+home_index_aif
+Старт
+-----
+home_index_aig
+Шаг
+-----
+home_index_aih
+Сброс

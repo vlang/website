@@ -159,7 +159,9 @@ if (showcase) {
     document.hidden ||
     fullVideo;
 
+  let onSyncMedia = () => {};
   function syncMedia() {
+    onSyncMedia();
     slides.forEach((slide, index) => {
       const video = slide.querySelector("video");
       if (!video) return;
@@ -362,6 +364,287 @@ if (showcase) {
       video.play().catch(() => {});
       video.focus();
     });
+  const wasmPanel = showcase.querySelector("#wasm-wave-panel");
+  if (wasmPanel) {
+    const wasmSlide = wasmPanel.closest(".demo-slide");
+    const canvas = wasmPanel.querySelector("#wasm-wave-canvas");
+    const ctx = canvas?.getContext("2d", { alpha: false });
+    const simCanvas = document.createElement("canvas");
+    const simCtx = simCanvas.getContext("2d");
+    const bloomCanvas = document.createElement("canvas");
+    const bloomCtx = bloomCanvas.getContext("2d");
+    const telemetry = wasmPanel.querySelector("[data-wasm-telemetry]");
+    const toggleBtn = wasmPanel.querySelector('[data-wasm-action="toggle"]');
+    const playLabel = wasmPanel.dataset.i18nPlay || "Play";
+    const pauseLabel = wasmPanel.dataset.i18nPause || "Pause";
+    let sim = null;
+    let loading = false;
+    let simHandle = 0;
+    let simW = 192;
+    let simH = 120;
+    let simPreset = 0;
+    let simViz = 0;
+    let simPaused = reducedMotion.matches;
+    let simRaf = 0;
+    let imageData = null;
+    let byteCount = 0;
+    let fpsCounter = 0;
+    let fpsWindowStart = performance.now();
+    let lastStepMs = 0;
+    let vignetteGrad = null;
+    let vigW = 0;
+    let vigH = 0;
+    let lastNx = 0.5;
+    let lastNy = 0.5;
+
+    function syncCanvasSize() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.round((rect.width || 640) * dpr));
+      const targetH = Math.max(200, Math.round((rect.height || 400) * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        vignetteGrad = null;
+      }
+    }
+
+    if (canvas && "ResizeObserver" in window) {
+      new ResizeObserver(() => {
+        syncCanvasSize();
+        if (sim && imageData) compositeFrame();
+      }).observe(wasmPanel);
+    }
+
+    function syncSimToggle() {
+      if (!toggleBtn) return;
+      toggleBtn.setAttribute("aria-pressed", String(simPaused));
+      toggleBtn.textContent = simPaused ? playLabel : pauseLabel;
+    }
+
+    function compositeFrame() {
+      if (!ctx || !canvas) return;
+      const dw = canvas.width;
+      const dh = canvas.height;
+      if (dw <= 0 || dh <= 0) return;
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.filter = "none";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(simCanvas, 0, 0, dw, dh);
+
+      if (bloomCtx && bloomCanvas.width > 0 && bloomCanvas.height > 0) {
+        bloomCtx.globalCompositeOperation = "source-over";
+        bloomCtx.imageSmoothingEnabled = true;
+        bloomCtx.imageSmoothingQuality = "medium";
+        bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+        bloomCtx.drawImage(simCanvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.28;
+        ctx.filter = "blur(8px)";
+        ctx.drawImage(bloomCanvas, 0, 0, dw, dh);
+        ctx.restore();
+      }
+
+      if (!vignetteGrad || vigW !== dw || vigH !== dh) {
+        vigW = dw;
+        vigH = dh;
+        const cx = dw * 0.5;
+        const cy = dh * 0.5;
+        const rOut = Math.hypot(cx, cy);
+        vignetteGrad = ctx.createRadialGradient(cx, cy, rOut * 0.65, cx, cy, rOut);
+        vignetteGrad.addColorStop(0, "rgba(2, 5, 14, 0)");
+        vignetteGrad.addColorStop(1, "rgba(2, 5, 14, 0.34)");
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = vignetteGrad;
+      ctx.fillRect(0, 0, dw, dh);
+    }
+
+    function drawSimFrame() {
+      if (!sim || !simCtx || !ctx) return;
+      const fbPtr = sim.sim_fb_ptr(simHandle);
+      const view = new Uint8ClampedArray(sim.memory.buffer, fbPtr, simW * simH * 4);
+      if (!imageData || imageData.width !== simW || imageData.height !== simH) {
+        imageData = simCtx.createImageData(simW, simH);
+      }
+      imageData.data.set(view);
+      simCtx.putImageData(imageData, 0, 0);
+      compositeFrame();
+    }
+
+    function updateTelemetry(now) {
+      if (!telemetry || !sim) return;
+      fpsCounter++;
+      if (now - fpsWindowStart >= 500) {
+        const fps = Math.round((fpsCounter * 1000) / (now - fpsWindowStart));
+        const kb = (byteCount / 1024).toFixed(1);
+        const ticks = sim.sim_step_count(simHandle);
+        telemetry.textContent =
+          `${kb} KB · 0 imports · ${lastStepMs.toFixed(2)} ms/step · ${fps} fps · #${ticks}`;
+        fpsCounter = 0;
+        fpsWindowStart = now;
+      }
+    }
+
+    function simActive() {
+      return (
+        Boolean(sim) &&
+        Boolean(wasmSlide) &&
+        !wasmSlide.hidden &&
+        !simPaused &&
+        inView &&
+        !document.hidden
+      );
+    }
+
+    function runSimLoop(now) {
+      simRaf = 0;
+      if (!simActive()) return;
+      const t0 = performance.now();
+      sim.sim_step(simHandle, 1);
+      lastStepMs = performance.now() - t0;
+      drawSimFrame();
+      updateTelemetry(now);
+      simRaf = requestAnimationFrame(runSimLoop);
+    }
+
+    function syncSimLoop() {
+      if (simActive()) {
+        if (!simRaf) {
+          fpsCounter = 0;
+          fpsWindowStart = performance.now();
+          simRaf = requestAnimationFrame(runSimLoop);
+        }
+      } else if (simRaf) {
+        cancelAnimationFrame(simRaf);
+        simRaf = 0;
+      }
+    }
+
+    async function ensureWasmReady() {
+      if (sim || loading || !canvas || !ctx || !simCtx) return;
+      loading = true;
+      try {
+        const res = await fetch(wasmPanel.dataset.wasmUrl || "/wasm/v_wave_sim.wasm");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const bytes = await res.arrayBuffer();
+        byteCount = bytes.byteLength;
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        sim = instance.exports;
+        simW = sim.sim_width();
+        simH = sim.sim_height();
+        simCanvas.width = simW;
+        simCanvas.height = simH;
+        bloomCanvas.width = Math.max(64, simW >> 1);
+        bloomCanvas.height = Math.max(40, simH >> 1);
+        syncCanvasSize();
+        simHandle = sim.sim_init(simPreset);
+        drawSimFrame();
+        if (telemetry) {
+          telemetry.textContent = `${(byteCount / 1024).toFixed(1)} KB · 0 imports · 0 B alloc/frame`;
+        }
+        syncSimLoop();
+      } catch (err) {
+        if (telemetry) telemetry.textContent = `WASM unavailable (${err.message})`;
+      } finally {
+        loading = false;
+      }
+    }
+
+    function injectRipple(event, isInitial) {
+      if (!sim || !canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      if (isInitial) {
+        sim.sim_ripple(simHandle, nx, ny, 2.8, 0.072);
+      } else {
+        const dist = Math.hypot(nx - lastNx, ny - lastNy);
+        const steps = Math.max(1, Math.min(14, Math.ceil(dist / 0.018)));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          sim.sim_ripple(
+            simHandle,
+            lastNx + (nx - lastNx) * t,
+            lastNy + (ny - lastNy) * t,
+            1.7,
+            0.055,
+          );
+        }
+      }
+      lastNx = nx;
+      lastNy = ny;
+      if (simPaused) {
+        sim.sim_step(simHandle, 1);
+        drawSimFrame();
+      }
+    }
+
+    let dragging = false;
+    canvas?.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      wasmPanel.classList.add("is-dragging");
+      canvas.setPointerCapture?.(event.pointerId);
+      injectRipple(event, true);
+    });
+    canvas?.addEventListener("pointermove", (event) => {
+      if (dragging) injectRipple(event, false);
+    });
+    const endRipple = () => {
+      dragging = false;
+      wasmPanel.classList.remove("is-dragging");
+    };
+    canvas?.addEventListener("pointerup", endRipple);
+    canvas?.addEventListener("pointercancel", endRipple);
+
+    wasmPanel.querySelectorAll("[data-wasm-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!sim) {
+          ensureWasmReady();
+          return;
+        }
+        const action = btn.dataset.wasmAction;
+        if (action === "preset") {
+          simPreset = (simPreset + 1) % 3;
+          sim.sim_reset(simHandle, simPreset);
+          drawSimFrame();
+        } else if (action === "palette") {
+          simViz = (simViz + 1) % 3;
+          sim.sim_set_viz_mode(simHandle, simViz);
+          drawSimFrame();
+        } else if (action === "toggle") {
+          simPaused = !simPaused;
+          syncSimToggle();
+          syncSimLoop();
+        } else if (action === "step") {
+          sim.sim_step(simHandle, 1);
+          drawSimFrame();
+          if (telemetry) {
+            const kb = (byteCount / 1024).toFixed(1);
+            telemetry.textContent = `${kb} KB · 0 imports · #${sim.sim_step_count(simHandle)}`;
+          }
+        } else if (action === "reset") {
+          sim.sim_reset(simHandle, simPreset);
+          drawSimFrame();
+        }
+      });
+    });
+
+    syncSimToggle();
+    onSyncMedia = () => {
+      if (wasmSlide && !wasmSlide.hidden) {
+        ensureWasmReady();
+      }
+      syncSimLoop();
+    };
+  }
   syncButton();
 }
 

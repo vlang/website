@@ -127,6 +127,84 @@ time ./v self</code></pre>
       </article>
       <article
         class="demo-slide"
+        id="demo-wasm"
+        role="tabpanel"
+        aria-labelledby="tab-wasm"
+        data-duration="18000"
+        hidden
+      >
+        <div class="media-scene demo-wasm-scene">
+          <div
+            class="demo-media wasm-sim-media"
+            id="wasm-wave-panel"
+            data-wasm-url="/wasm/v_wave_sim.wasm"
+            data-i18n-play="%home_index_aif"
+            data-i18n-pause="%home_index_aie"
+          >
+            <canvas
+              id="wasm-wave-canvas"
+              width="192"
+              height="120"
+              aria-label="%home_index_ahf"
+            ></canvas>
+            <div class="wasm-hud-top">
+              <span class="wasm-badge" data-wasm-telemetry
+                >24 KB · 0 imports · 0 B/frame</span
+              >
+            </div>
+            <div class="wasm-controls" role="group" aria-label="%home_index_ahe">
+              <button type="button" data-wasm-action="preset">
+                %home_index_aic
+              </button>
+              <button type="button" data-wasm-action="palette">
+                %home_index_aid
+              </button>
+              <button
+                type="button"
+                data-wasm-action="toggle"
+                aria-pressed="false"
+              >
+                %home_index_aie
+              </button>
+              <button type="button" data-wasm-action="step">
+                %home_index_aig
+              </button>
+              <button type="button" data-wasm-action="reset">
+                %home_index_aih
+              </button>
+            </div>
+            <noscript>
+              <p class="wasm-noscript">%home_index_ahe</p>
+            </noscript>
+          </div>
+          <div class="media-caption">
+            <span class="eyebrow">%home_index_ahg</span>
+            <h2>%home_index_ahh<br />%home_index_ahi</h2>
+            <p>%home_index_ahj</p>
+            <code class="demo-command"
+              >v -gc none -b wasm -prod v_wave_sim.v</code
+            >
+            <div class="wasm-caption-links">
+              <a
+                href="/wasm/v_wave_sim.v"
+                class="text-link"
+                rel="noopener noreferrer"
+                target="_blank"
+                >%home_index_aia</a
+              >
+              <a
+                href="https://vlang.github.io/wasm-playground/"
+                class="text-link"
+                rel="noopener noreferrer"
+                target="_blank"
+                >%home_index_aib</a
+              >
+            </div>
+          </div>
+        </div>
+      </article>
+      <article
+        class="demo-slide"
         id="demo-doom"
         role="tabpanel"
         aria-labelledby="tab-doom"
@@ -399,6 +477,16 @@ println(s.len)</code></pre>
         tabindex="0"
       >
         <span>%home_index_abh</span
+        ><span class="tab-progress"></span>
+      </button>
+      <button
+        role="tab"
+        id="tab-wasm"
+        aria-controls="demo-wasm"
+        aria-selected="false"
+        tabindex="-1"
+      >
+        <span>%home_index_ahd</span
         ><span class="tab-progress"></span>
       </button>
       <button
