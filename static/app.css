@@ -1590,6 +1590,12 @@ li code {
   color: #98a4b5;
   line-height: 1.85;
 }
+.project-card p a {
+  color: var(--accent);
+}
+.project-card p a:hover {
+  text-decoration: underline;
+}
 .project-card img {
   width: 100%;
   height: 140px;
