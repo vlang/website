@@ -1192,13 +1192,13 @@ home_content_big
 Ved
 -----
 home_content_bih
-Éditeur open source de 1 Mo offrant les performances de Sublime Text.
+Éditeur de code natif avec accélération matérielle en V, une traduction de Zed en V.
 -----
 home_content_bii
 Vox Browser
 -----
 home_content_bij
-Un moteur HTML+CSS encore expérimental qui peut déjà afficher des sites comme Hacker News 20 fois plus vite que Chrome en utilisant quatre fois moins de mémoire vive.
+Moteur de navigateur web écrit à 100 % en V et UI2.
 -----
 home_content_bja
 Plateforme sociale et de messagerie instantanée Volt.im
@@ -1261,13 +1261,13 @@ home_content_caj
 V Tensor Library
 -----
 home_content_cba
-Une structure de tenseur à n dimensions, des opérations avancées de réduction, élément par élément et d’accumulation, des structures de données faciles à transmettre aux bibliothèques C et de puissantes routines d’algèbre linéaire fondées sur VSL.
+Tenseurs N-dimensionnels en V pur, autograd en mode inverse, réseaux de neurones et apprentissage automatique CPU/GPU basé sur VSL.
 -----
 home_content_cbb
 V Scientific Library
 -----
 home_content_cbc
-Une bibliothèque scientifique offrant une grande variété de modules.
+Algèbre linéaire haute performance, méthodes numériques, ML classique et calcul GPU en V pur.
 -----
 home_content_cbd
 Lilly
@@ -1763,3 +1763,69 @@ Pas
 -----
 home_index_aih
 Réinitialiser
+-----
+home_content_dga
+Éditeur classique de 1 Mo
+-----
+home_content_dgb
+GitHub
+-----
+home_content_dgc
+Vulpi
+-----
+home_content_dgd
+Framework d'applications de bureau et mobiles multiplateformes basé sur les WebViews natives du système, avec IPC typé et capacités refusées par défaut.
+-----
+home_content_dge
+Écosystème
+-----
+home_content_dgf
+llama.v
+-----
+home_content_dgg
+Moteur natif d'inférence GGUF pour LLM et multimodaux en V avec backends CPU, Vulkan, CUDA, Metal et OpenCL.
+-----
+home_content_dgh
+Vlang Science Studio
+-----
+home_content_dgi
+Carnets scientifiques réactifs isolés et visualiseurs d'IA construits en V pur.
+-----
+home_content_dgj
+VSim
+-----
+home_content_dha
+Moteur de simulation de physique, robotique, commande optimale et apprentissage par renforcement en V pur.
+-----
+home_content_dhb
+VDL
+-----
+home_content_dhc
+Series et DataFrames en colonnes, Arrow IPC, sous-ensemble Parquet, requêtes paresseuses et tables vectorielles en V pur.
+-----
+home_content_dhd
+LangChainV
+-----
+home_content_dhe
+Framework composable pour applications basées sur des modèles de langage, écrit en V.
+-----
+home_content_dhf
+VQL & VPQC
+-----
+home_content_dhg
+Circuits et simulateurs quantiques en V pur ainsi qu'outils de cryptographie post-quantique.
+-----
+home_content_dhh
+Dépôts
+-----
+home_content_dhi
+Vinixware
+-----
+home_content_dhj
+Outils système, environnement Scheme, module de configuration et gestion de paquets pour Vinix.
+-----
+home_content_dia
+Witty
+-----
+home_content_dib
+Émulateur de terminal multiplateforme rapide, natif et accéléré par GPU en V, un fork traduit de Ghostty.

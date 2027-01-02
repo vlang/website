@@ -14,6 +14,15 @@ from urllib.request import Request, urlopen
 
 SITE = Path(__file__).resolve().parents[2]
 REPO = SITE / 'oldv'
+# Repositories that moved out of the vlang organization. Matched as whole links, so that
+# a longer name, such as vlang/vedx, is not taken for vlang/ved.
+MOVED_REPOS = {
+    'https://github.com/vlang/gitly': 'https://github.com/gitlylabs/gitly',
+    'https://github.com/vlang/ved': 'https://github.com/vededitor/ved',
+    'https://github.com/vlang/vinix': 'https://github.com/vinixorg/vinix',
+    'https://github.com/vlang/vsl': 'https://github.com/vlang-science/vsl',
+    'https://github.com/vlang/vtl': 'https://github.com/vlang-science/vtl',
+}
 
 
 class Inventory(HTMLParser):
@@ -42,7 +51,9 @@ def normalize(link):
     if link.startswith('/cdn-cgi/l/email-protection#'):
         encoded = bytes.fromhex(link.split('#', 1)[1])
         link = 'mailto:' + bytes(value ^ encoded[0] for value in encoded[1:]).decode('utf-8')
-    return (link.strip().replace('https://vlang.io/compare', '/compare')
+    link = link.strip()
+    link = MOVED_REPOS.get(link, link)
+    return (link.replace('https://vlang.io/compare', '/compare')
             .replace('/#', '#').replace('@@', '@')
             .replace('vlang.veery.cc', 'vlang.veery.blog')
             .replace('https://vox.sx', 'https://github.com/vox-browser/vox')
@@ -67,7 +78,7 @@ def main():
     current = Inventory(homepage)
     missing = legacy.links - current.links
     assert not missing, f'Legacy links are missing: {sorted(missing)}'
-    expected = {'news-card': 27, 'review-card': 25, 'project-card': 18,
+    expected = {'news-card': 27, 'review-card': 25, 'project-card': 27,
                 'feature-detail': 15, 'example-code': 5}
     for name, count in expected.items():
         assert current.classes[name] == count, (name, current.classes[name], count)
@@ -83,7 +94,7 @@ def main():
     assert 'simple_language_for_maintainable_programs' not in homepage, 'Translations did not load; run from the repository root'
     assert '<html lang="en"' in homepage
     print('Content parity passed: all legacy links, 27 news entries, 25 reviews, '
-          '18 projects, 15 feature groups, five examples, comparison page, and local assets.')
+          '27 projects, 15 feature groups, five examples, comparison page, and local assets.')
 
 
 if __name__ == '__main__':

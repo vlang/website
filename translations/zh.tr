@@ -1192,13 +1192,13 @@ home_content_big
 Ved
 -----
 home_content_bih
-仅 1 MB 的开源编辑器，性能媲美 Sublime Text。
+基于 V 语言的硬件加速原生代码编辑器，Zed 的 V 移植版。
 -----
 home_content_bii
 Vox Browser
 -----
 home_content_bij
-一个仍处于早期阶段的 HTML+CSS 渲染器，渲染 Hacker News 等网站的速度已达 Chrome 的 20 倍，而内存占用仅为其四分之一。
+100% 使用 V 和 UI2 编写的 Web 浏览器引擎。
 -----
 home_content_bja
 Volt.im 即时通信与社交平台
@@ -1261,13 +1261,13 @@ home_content_caj
 V 张量库
 -----
 home_content_cba
-提供 n 维张量数据结构、完善的归约运算、逐元素运算和累积运算、可轻松传递给 C 库的数据结构，以及由 VSL 支持的强大线性代数运算。
+纯 V 实现的多维张量、反向模式自动微分、神经网络以及基于 VSL 的 CPU/GPU 机器学习库。
 -----
 home_content_cbb
 V 科学计算库
 -----
 home_content_cbc
-包含多种不同模块的科学计算库。
+纯 V 实现的高性能线性代数、数值方法、经典机器学习与 GPU 计算库。
 -----
 home_content_cbd
 Lilly
@@ -1763,3 +1763,69 @@ home_index_aig
 -----
 home_index_aih
 重置
+-----
+home_content_dga
+经典 1 MB 编辑器
+-----
+home_content_dgb
+GitHub
+-----
+home_content_dgc
+Vulpi
+-----
+home_content_dgd
+基于操作系统原生 WebView 的跨平台桌面与移动应用框架，支持强类型 IPC 和默认拒绝的权限能力。
+-----
+home_content_dge
+生态系统
+-----
+home_content_dgf
+llama.v
+-----
+home_content_dgg
+基于 V 的原生大语言模型与多模态 GGUF 推理引擎，支持 CPU、Vulkan、CUDA、Metal 与 OpenCL 后端。
+-----
+home_content_dgh
+Vlang Science Studio
+-----
+home_content_dgi
+纯 V 构建的沙盒化响应式科学笔记本与 AI 可视化工具。
+-----
+home_content_dgj
+VSim
+-----
+home_content_dha
+纯 V 实现的物理、机器人、最优控制与强化学习仿真引擎。
+-----
+home_content_dhb
+VDL
+-----
+home_content_dhc
+纯 V 实现的列式 Series 与 DataFrame、Arrow IPC、Parquet 子集、惰性查询与向量表。
+-----
+home_content_dhd
+LangChainV
+-----
+home_content_dhe
+使用 V 编写的可组合大语言模型应用框架。
+-----
+home_content_dhf
+VQL 与 VPQC
+-----
+home_content_dhg
+纯 V 量子电路与模拟器，以及后量子密码学工具集。
+-----
+home_content_dhh
+仓库
+-----
+home_content_dhi
+Vinixware
+-----
+home_content_dhj
+面向 Vinix 的系统工具、Scheme 运行时、配置模块与包管理工具。
+-----
+home_content_dia
+Witty
+-----
+home_content_dib
+基于 V 的快速、原生、GPU 加速跨平台终端模拟器，为 Ghostty 的翻译分支。

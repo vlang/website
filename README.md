@@ -55,10 +55,11 @@ hardware, build flags, and uncut elapsed time visible.
 
 ## Content preservation
 
-`templates/content.html` ports all 27 news entries, 25 testimonials, 18 projects
-(including Lilly and V GUI), five code examples, and the original feature text,
-code, tables, screenshots, and videos. Expanded feature groups remain addressable
-by URL fragments. Resources, books, merchandise, five editor integrations, all
+`templates/content.html` ports all 27 news entries, 25 testimonials, 27 projects
+(the earlier 18, including Lilly and V GUI, and nine newer ecosystem projects), five
+code examples, and the original feature text, code, tables, screenshots, and videos.
+Expanded feature groups remain addressable by URL fragments.
+Resources, books, merchandise, five editor integrations, all
 six sponsors, donation links, community links, original credits, and English,
 Russian, Spanish, French, Japanese, Chinese, Turkish, and Brazilian Portuguese language selection remain available. The previous
 site is preserved in `oldv/`.

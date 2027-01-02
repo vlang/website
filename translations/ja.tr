@@ -1192,13 +1192,13 @@ home_content_big
 Ved
 -----
 home_content_bih
-Sublime Text に匹敵するパフォーマンスを備えた、わずか 1 MB のオープンソースエディタ。
+Zed を V に移植した、ハードウェアアクセラレーション対応の V 製ネイティブコードエディタ。
 -----
 home_content_bii
 Vox Browser
 -----
 home_content_bij
-初期段階の HTML+CSS レンダラー。Hacker News のようなサイトを、Chrome の 20 倍の速さ、4 分の 1 の RAM 使用量ですでに描画できます。
+100% V と UI2 で書かれた Web ブラウザエンジン。
 -----
 home_content_bja
 Volt.im — インスタントメッセージとソーシャルのプラットフォーム
@@ -1261,13 +1261,13 @@ home_content_caj
 V テンソルライブラリ
 -----
 home_content_cba
-n 次元のテンソルデータ構造、高度なリダクション・要素ごと・累積の各演算、C ライブラリに簡単に渡せるデータ構造、VSL を基盤とする強力な線形代数ルーチンを提供します。
+純粋な V による N 次元テンソル、リバースモード自動微分、ニューラルネットワーク、および VSL ベースの CPU/GPU 機械学習。
 -----
 home_content_cbb
 V 科学技術計算ライブラリ
 -----
 home_content_cbc
-多種多様なモジュールを備えた科学技術計算ライブラリ。
+純粋な V による高速な線形代数、数値計算法、古典的機械学習、および GPU 計算ライブラリ。
 -----
 home_content_cbd
 Lilly
@@ -1763,3 +1763,69 @@ home_index_aig
 -----
 home_index_aih
 リセット
+-----
+home_content_dga
+従来の 1 MB エディタ
+-----
+home_content_dgb
+GitHub
+-----
+home_content_dgc
+Vulpi
+-----
+home_content_dgd
+OS ネイティブの WebView 上で動作し、型付き IPC とデフォルト拒否のケーパビリティを備えたクロスプラットフォームのデスクトップ・モバイルアプリフレームワーク。
+-----
+home_content_dge
+エコシステム
+-----
+home_content_dgf
+llama.v
+-----
+home_content_dgg
+CPU、Vulkan、CUDA、Metal、OpenCL バックエンドを備えた V 製のネイティブ LLM・マルチモーダル GGUF 推論エンジン。
+-----
+home_content_dgh
+Vlang Science Studio
+-----
+home_content_dgi
+純粋な V で構築されたサンドボックス化されたリアクティブ科学ノートブックと AI ビジュアライザ。
+-----
+home_content_dgj
+VSim
+-----
+home_content_dha
+純粋な V による物理、ロボティクス、最適制御、強化学習のシミュレーションエンジン。
+-----
+home_content_dhb
+VDL
+-----
+home_content_dhc
+純粋な V による列指向 Series・DataFrame、Arrow IPC、Parquet サブセット、遅延クエリ、ベクトルテーブル。
+-----
+home_content_dhd
+LangChainV
+-----
+home_content_dhe
+V で書かれたコンポーザブルな言語モデルアプリケーションフレームワーク。
+-----
+home_content_dhf
+VQL & VPQC
+-----
+home_content_dhg
+純粋な V による量子回路・シミュレータおよび耐量子計算機暗号ツール群。
+-----
+home_content_dhh
+リポジトリ
+-----
+home_content_dhi
+Vinixware
+-----
+home_content_dhj
+Vinix 向けのシステムツール、Scheme ランタイム、設定モジュール、およびパッケージ管理。
+-----
+home_content_dia
+Witty
+-----
+home_content_dib
+Ghostty の翻訳フォークとして V で書かれた、高速でネイティブな GPU アクセラレーション対応クロスプラットフォームターミナルエミュレータ。

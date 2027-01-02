@@ -1191,13 +1191,13 @@ home_content_big
 Ved
 -----
 home_content_bih
-Sublime Text performansı sunan, açık kaynak 1 MB’lık bir editör.
+Zed'in V'ye uyarlanmış hali olan, donanım hızlandırmalı yerel V kod düzenleyicisi.
 -----
 home_content_bii
 Vox Browser
 -----
 home_content_bij
-Henüz geliştirme aşamasındaki bu HTML+CSS renderer, Hacker News gibi siteleri Chrome’dan 20 kat hızlı ve dörtte bir RAM kullanımıyla render edebiliyor.
+%100 V ve UI2 ile yazılmış web tarayıcısı motoru.
 -----
 home_content_bja
 Volt.im anlık mesajlaşma ve sosyal platformu
@@ -1260,13 +1260,13 @@ home_content_caj
 V Tensor Library
 -----
 home_content_cba
-N boyutlu Tensor veri yapısı; gelişmiş reduction, elementwise ve accumulation işlemleri; C kütüphanelerine kolayca aktarılabilen veri yapıları ve VSL tabanlı güçlü lineer cebir rutinleri.
+Saf V ile N-boyutlu tensörler, ters mod autograd, sinir ağları ve VSL destekli CPU/GPU makine öğrenimi.
 -----
 home_content_cbb
 V Scientific Library
 -----
 home_content_cbc
-Çok çeşitli modüller sunan bilimsel bir kütüphane.
+Saf V ile yüksek performanslı doğrusal cebir, sayısal yöntemler, klasik makine öğrenimi ve GPU hesaplama.
 -----
 home_content_cbd
 Lilly
@@ -1762,3 +1762,69 @@ Adım
 -----
 home_index_aih
 Sıfırla
+-----
+home_content_dga
+Klasik 1 MB düzenleyici
+-----
+home_content_dgb
+GitHub
+-----
+home_content_dgc
+Vulpi
+-----
+home_content_dgd
+Tiplenmiş IPC ve varsayılan olarak reddetme yetenekleriyle, işletim sisteminin yerel WebView'ları üzerinde çalışan çapraz platform masaüstü ve mobil uygulama çatısı.
+-----
+home_content_dge
+Ekosistem
+-----
+home_content_dgf
+llama.v
+-----
+home_content_dgg
+CPU, Vulkan, CUDA, Metal ve OpenCL arka uçlarıyla V'de yazılmış yerel LLM ve çok kipli GGUF çıkarım motoru.
+-----
+home_content_dgh
+Vlang Science Studio
+-----
+home_content_dgi
+Saf V ile oluşturulmuş korumalı reaktif bilimsel not defterleri ve yapay zeka görselleştiricileri.
+-----
+home_content_dgj
+VSim
+-----
+home_content_dha
+Saf V ile fizik, robotik, optimal kontrol ve pekiştirmeli öğrenme simülasyon motoru.
+-----
+home_content_dhb
+VDL
+-----
+home_content_dhc
+Saf V ile sütun tabanlı Series ve DataFrame'ler, Arrow IPC, Parquet alt kümesi, tembel sorgular ve vektör tabloları.
+-----
+home_content_dhd
+LangChainV
+-----
+home_content_dhe
+V ile yazılmış birleştirilebilir dil modeli uygulama çatısı.
+-----
+home_content_dhf
+VQL ve VPQC
+-----
+home_content_dhg
+Kuantum sonrası kriptografi araçlarıyla birlikte saf V kuantum devreleri ve simülatörleri.
+-----
+home_content_dhh
+Depolar
+-----
+home_content_dhi
+Vinixware
+-----
+home_content_dhj
+Vinix için sistem araçları, Scheme çalışma zamanı, yapılandırma modülü ve paket yönetimi.
+-----
+home_content_dia
+Witty
+-----
+home_content_dib
+Ghostty'nin çevrilmiş bir çatalı olan, V ile yazılmış hızlı, yerel ve GPU hızlandırmalı çapraz platform terminal öykünücüsü.

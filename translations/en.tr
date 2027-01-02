@@ -1192,13 +1192,13 @@ home_content_big
 Ved
 -----
 home_content_bih
-Open-source 1 MB editor with the performance of Sublime Text.
+Hardware-accelerated native code editor in V, a translation of Zed to V.
 -----
 home_content_bii
 Vox Browser
 -----
 home_content_bij
-An early stage HTML+CSS renderer which can already render sites like Hacker News 20x faster than Chrome while using 4x less RAM.
+Web browser engine written 100% in V and UI2.
 -----
 home_content_bja
 Volt.im instant messaging and social platform
@@ -1261,13 +1261,13 @@ home_content_caj
 The V Tensor Library
 -----
 home_content_cba
-An n-dimensional Tensor data structure, sophisticated reduction, elementwise, and accumulation operations, data Structures that can easily be passed to C libraries, powerful linear algebra routines backed by VSL.
+Pure-V N-dimensional tensors, reverse-mode autograd, neural networks, and VSL-backed CPU/GPU machine learning.
 -----
 home_content_cbb
 The V Scientific Library
 -----
 home_content_cbc
-A Scientific Library with a great variety of different modules.
+High-performance linear algebra, numerical methods, classical ML, and GPU compute in pure V.
 -----
 home_content_cbd
 Lilly
@@ -1763,3 +1763,69 @@ Step
 -----
 home_index_aih
 Reset
+-----
+home_content_dga
+Classic 1 MB editor
+-----
+home_content_dgb
+GitHub
+-----
+home_content_dgc
+Vulpi
+-----
+home_content_dgd
+Cross-platform desktop and mobile app framework over OS-native WebViews, with typed IPC and deny-by-default capabilities.
+-----
+home_content_dge
+Ecosystem
+-----
+home_content_dgf
+llama.v
+-----
+home_content_dgg
+Native LLM and multimodal GGUF inference engine in V with CPU, Vulkan, CUDA, Metal, and OpenCL backends.
+-----
+home_content_dgh
+Vlang Science Studio
+-----
+home_content_dgi
+Sandboxed reactive scientific notebooks and AI visualizers built in pure V.
+-----
+home_content_dgj
+VSim
+-----
+home_content_dha
+Physics, robotics, optimal control, and reinforcement learning simulation engine in pure V.
+-----
+home_content_dhb
+VDL
+-----
+home_content_dhc
+Columnar Series and DataFrames, Arrow IPC, Parquet subset, lazy queries, and vector tables in pure V.
+-----
+home_content_dhd
+LangChainV
+-----
+home_content_dhe
+Composable language model application framework written in V.
+-----
+home_content_dhf
+VQL & VPQC
+-----
+home_content_dhg
+Pure-V quantum circuits and simulators alongside post-quantum cryptography tooling.
+-----
+home_content_dhh
+Repos
+-----
+home_content_dhi
+Vinixware
+-----
+home_content_dhj
+System tools, Scheme runtime, configuration module, and package management for Vinix.
+-----
+home_content_dia
+Witty
+-----
+home_content_dib
+Fast, native, GPU-accelerated cross-platform terminal emulator in V, a translated fork of Ghostty.
